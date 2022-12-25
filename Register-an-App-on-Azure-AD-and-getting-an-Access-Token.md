@@ -53,7 +53,7 @@ e. Client Secret: located in Certificates & secrets section, but you should have
 ![image](https://user-images.githubusercontent.com/66093865/209463074-3257ea41-df42-4854-a2b3-0e90d0f26276.png)  
 f. Scope: `api://consumer1/resource-read`  
   
-You inputs should look something like the following:  
+Your inputs should look something like the following:  
 ![image](https://user-images.githubusercontent.com/66093865/209463154-46f87ea6-6ffc-4d38-ba2e-1c2106cdba5c.png)  
 
 11. Click the **Get New Access Token** button to generate the token from Azure.  
