@@ -6,7 +6,7 @@
 
 This article will showcase:  
 1.	[Registering an app on Azure and getting an Azure AD JWT](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#register-an-app-on-azure-ad-and-getting-an-access-token)  
-2.	Developing the introspection api:  
+2.	[Developing the introspection api](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-%28APIC%29-APIs/_edit#developing-the-introspection-api-on-apic):  
 a.	retrieve the JWT and decode it,  
 b.	invoke the MS Azure key store to obtain the list of keys to get the public jwk to verify the JWT signature, and  
 c.	set the introspection response for the APIC 3rd Party OAuth provider to validate the token and scopes.  
@@ -91,7 +91,7 @@ The "introspection" process is validating the Azure JWT (access_token) signature
 * Access to the API Manager of APIC to be able to develop APIs and publish them.  
 
 ## Azure JWT Introspection API Flow  
-![image](https://user-images.githubusercontent.com/66093865/209465989-e761549b-0a87-4875-9ada-e25df250f68a.png)  
+![image](https://user-images.githubusercontent.com/66093865/209468043-606a9103-1384-4cae-8381-dc1a22bb30ee.png)  
 
 ### 1. GatewayScript Policy: jwt-retrieve-and-decode  
 The GatewayScript: jwt-retrieve-and-decode  
@@ -160,7 +160,7 @@ NOTE: The URL is set to the property `$(ms-key-store-url)`, which is mapped to `
 ![image](https://user-images.githubusercontent.com/66093865/209466934-d8a66753-876a-4134-aa2f-773dbc114492.png)  
 
 ### 3. GatewayScript Policy: Introspect MS-Key-Store  
-The GatewayScript: Introspect MS-Key-Store will iterate through all the Azure keys from the `https://login.microsoftonline.com/common/discovery/v2.0/keys` response with the matching 'kid' value, which, when matched, will be the public jwk to verify the JWT signature in the jwt-validation policy downstream. Thus, the correct jwk will be set to `vJWK` variable, as shown in the code below, for the jwt-validate policy to use.  
+The GatewayScript: Introspect MS-Key-Store will iterate through all the Azure keys from the `https://login.microsoftonline.com/common/discovery/v2.0/keys` response with the matching 'kid' value, which, when matched, will be the public jwk to verify the JWT signature in the jwt-validation policy downstream. Thus, this gatewayscript will take the matched jwk and set it to the variable `vJWK`, as shown in the code below, for the jwt-validate policy to use.  
 
 ```  
 console.log('**** Running Introspect-MS-Key-Store ****')
@@ -191,9 +191,51 @@ context.set('vJWK', JSON.stringify(vJWK));
 ### 4. jwt-validate Policy  
 The jwt-validate policy will use the public jwk retrieved from the Introspect MS-Key-Store policy to validate the JWT signature.  
 The `vJWK` is the variable used in the policy as shown in the diagram below.  
+If the signature is validated, then the next policy Introspection-Response will be processed, otherwise a 401 error will occur.
 ![image](https://user-images.githubusercontent.com/66093865/209467336-a8a71340-3956-4537-bc46-e7bb54ad3ffa.png)  
 
+### 5. GatewayScript Policy: Introspection-Response  
+The GatewayScript: Introspection-Response builds the response payload that the APIC 3rd Party OAuth Provider would require to accept the JWT and validate the scopes used to call the APIC business API. This gatewayscript will
+1. Take the decoded.claims variable set from the jwt-validate policy if signature validation succeeded,  
+2. append `"active":true` to the json payload,  
+3. replace the syntax `scp` to `scope` in the json payload, and  
+4. set it to the message.body as the final response payload.  
+  
+```  
+// Get and set the decoded claims from jwt-validate.
+var vDecodedClaim =  context.get('decoded.claims');
+console.log('****OriginalDecodedClaim: ' + JSON.stringify(vDecodedClaim));
 
+// Add {"active":true} element in payload for oauth introspection.
+vDecodedClaim['active'] = true;
+
+// Replace the 'scp' syntax to 'scope' in payload for the APIC 3rd Party OAuth to introspect.
+var vDecodedClaim = JSON.stringify(vDecodedClaim).replace(/scp/g, 'scope');
+
+
+// Log response going back to the APIC 3rd Party OAuth Provider.
+console.log('****vDecodedClaimFinal: ' + vDecodedClaim);
+context.set('message.body', vDecodedClaim);
+context.message.header.set('content-type', 'application/json');
+```  
+  
+### 6. GatewayScript Policy: JWT-Error-Response  
+If the JWT signature fails to validate, the API will throw an error, and this gatewayscript will return the error description, rather than throwing a generic 500 error.  
+NOTE: The gatewayscipt JWT-Error-Response is set to the **RuntimeError** catch rule.
+```  
+var vJwtError = JSON.stringify(context.get('error'));
+
+// There could be other errors other than JWT related failures, therefore, when there is JWT failure, then set JWT errors, otherwise pass the other errors through as they are.
+if (vJwtError.includes('JWT validation failed'))
+{
+    console.log('****jwt-validate.error-message: ' + JSON.stringify(context.get('jwt-validate')));
+    console.log('****error-message: ' + JSON.stringify(context.get('error')));
+    context.set('message.status.code', 401);
+    context.set('message.body', context.get('jwt-validate.error-message'));
+    context.set('message.status.reason', context.get('jwt-validate.error-message'));
+}
+context.message.header.set('content-type', 'application/json');
+```  
 
 
 
