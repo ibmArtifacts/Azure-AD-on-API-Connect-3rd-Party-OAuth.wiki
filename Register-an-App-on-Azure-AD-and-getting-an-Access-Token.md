@@ -52,11 +52,13 @@ d. Client ID: located in the main Overview section.
 e. Client Secret: located in Certificates & secrets section, but you should have copied it from a previous step. If you did not copy it, then create a new secret.  
 ![image](https://user-images.githubusercontent.com/66093865/209463074-3257ea41-df42-4854-a2b3-0e90d0f26276.png)  
 f. Scope: `api://consumer1/resource-read`  
+  
 You inputs should look something like the following:  
 ![image](https://user-images.githubusercontent.com/66093865/209463154-46f87ea6-6ffc-4d38-ba2e-1c2106cdba5c.png)  
 
 11. Click the **Get New Access Token** button to generate the token from Azure.  
-![image](https://user-images.githubusercontent.com/66093865/209463655-5e0998d9-9554-443e-9db5-d70718b1f687.png)  
+![image](https://user-images.githubusercontent.com/66093865/209463729-65dd3907-8b83-47a7-975c-944f3bad7bb7.png)  
+  
 
 Now, you can use this token to call the APIC API.  
 
