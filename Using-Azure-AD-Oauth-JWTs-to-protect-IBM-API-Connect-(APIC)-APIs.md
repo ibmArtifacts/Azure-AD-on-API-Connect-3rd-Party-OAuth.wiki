@@ -86,7 +86,8 @@ Now, you can use this token to call the APIC API.
 # Developing the Introspection API on APIC  
 ## Overview  
 Since Azure OAuth does not provide an introspection URL, the “introspection” validation will be taking place on APIC.
-The "introspection" process is validating the Azure JWT (access_token) signature to ensure that the content within the JWT has not be tampered with by verifying the signature of the token with the Azure public key.
+The "introspection" process is validating the Azure JWT (access_token) signature to ensure that the content within the JWT has not be tampered with by verifying the signature of the token with the Azure public key.  
+You may download the azure-jwt-introspection API from [here](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-jwt-introspection_1.0.0.yaml), and import into your own APIC environment to use.
 
 ## Prerequisites  
 * Access to the API Manager of APIC to be able to develop APIs and publish them.  
