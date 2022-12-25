@@ -1,3 +1,7 @@
+```diff 
+- **THIS ARTICLE IS STILL UNDER DEVELOPMENT. PLEASE CHECK BACK LATER.** 
+```
+
 # Overview
 
 This article will showcase:  
@@ -13,7 +17,9 @@ The complete flow is as follows:
 ![AzureAD-OAuth-JWT-on-APIC](https://user-images.githubusercontent.com/66093865/209460305-dc7bf85b-6564-49da-901a-cff6e2d112f2.jpg)  
 
 Azure AD OAuth/OIDC uses JWT and not opaque tokens, therefore it is self-contained, which signature is validated on the APIC end (or any resource server) to verify that the data received from the consumer is valid.  
-Since Azure AD OAuth does not provide an introspection URL, the “introspection” validation will be taking place on APIC, with a process from calling the Azure key store to validate matching RSA keys to validate the consumers JWT signature.  
+Since Azure AD OAuth does not provide an introspection URL, the “introspection” validation will be taking place on APIC, with a process of calling the Azure key store to validate matching RSA keys to validate the consumers JWT signature. This article will showcase all the steps required to achieve using Azure AD OAuth to protect APIC APIs.  
+
+NOTE: Code developed on the APIC API are only for the Native-API-Gateway types and not for the v5c-gateway types. The GatewayScript will be required to be re-formatted for v5c-Gateway types.
 
 # Register an App on Azure AD and getting an Access Token  
 This section will walk through setting up an Application on Azure and configure the scope for a sample API that will be used later on APIC.  
@@ -77,6 +83,117 @@ Your inputs should look something like the following:
 Now, you can use this token to call the APIC API.  
 
 # Developing the Introspection API on APIC  
+## Overview  
+Since Azure OAuth does not provide an introspection URL, the “introspection” validation will be taking place on APIC.
+The "introspection" process is validating the Azure JWT (access_token) signature to ensure that the content within the JWT has not be tampered with by verifying the signature of the token with the Azure public key.
+
+## Prerequisites  
+* Access to the API Manager of APIC to be able to develop APIs and publish them.  
+
+## Azure JWT Introspection API Flow  
+![image](https://user-images.githubusercontent.com/66093865/209465989-e761549b-0a87-4875-9ada-e25df250f68a.png)  
+
+### 1. GatewayScript Policy: jwt-retrieve-and-decode  
+The GatewayScript: jwt-retrieve-and-decode  
+1. retrieves the JWT (aka bearer token, or access_token) either from the Authorization header or the query parameter "token",  
+2. base64 decodes the Header and Payload sections of the JWT. and  
+3. sets the decoded values to the 'decodedjwt' variable to be used in the "Introspect MS-Key-Store" policy downstream.  
+
+```  
+console.log('**** Running jwt-retrieve-and-decode ****');
+
+/* For APIC 3rd party OAuth, the token is sent to this introspection api via a query parameter named token, 
+therefore we retrieve the token from the query param, and set it as the authorization header.
+Although, if the authorization header contains the token without it being in the query param, it would still work.*/
+var vTokenParameter = JSON.stringify(context.get('request.parameters.token.values[0]'));
+if (vTokenParameter != null){
+    var vToken = 'Bearer ' + JSON.stringify(context.get('request.parameters.token.values[0]')).replace (/"/g,'');
+    console.log('****request.parameters.token: ' + vToken);
+    context.set('message.headers.authorization', vToken);
+}
+
+// Get the Authorizaation header.
+var vAuthHeader = JSON.stringify(context.get('message.headers.authorization'));
+
+// If Authorization header is not there, throw error.
+if (vAuthHeader == null) {
+    context.reject('MissingAuthorizationHeader', 'Authorization header is not found or is empty.');
+    context.message.statusCode = '401 Unauthorized';
+}
+
+// Remove Bearer prefix from Auth header.
+var vBase64TokenWithoutBearer = (context.get('message.headers.authorization').split(' ').pop());
+console.log('****message.headers.Authorization (bearer removed): ' + vBase64TokenWithoutBearer);
+
+// Function to decode the JWT.
+function decodeJwt(token) {
+    // JWT Header section
+    var vBase64JWTHeader = token.split(".")[0];
+    console.log('****vJWTHeader: ' + Buffer.from(vBase64JWTHeader, "base64"));
+  
+    // JWT Payload section
+    var vBase64JWTPayload = token.split(".")[1];
+    console.log('****vJWTPayload: ' + Buffer.from(vBase64JWTPayload, "base64"));
+ 
+    var vJWTHeader = Buffer.from(vBase64JWTHeader, "base64");
+    var vJWTPayload = Buffer.from(vBase64JWTPayload, "base64");
+    
+    var vJWTDecoded = '{"Header":[' + vJWTHeader + '], "Payload": [' + vJWTPayload + ']}';
+    
+    return JSON.parse(vJWTDecoded.toString());
+}
+
+// Set the decoded JWT from the function output to APIC context var to be used downstream.
+var vDecodedJWT = decodeJwt(vBase64TokenWithoutBearer);
+context.set('decodedjwt', vDecodedJWT);
+
+console.log('****Completed jwt-retrieve-and-decode. Next invoking MS Key Store: ' + context.get('api.properties.ms-key-store-url') + ' ****');
+```  
+
+### 2. Invoke Policy: invoke-azure-key-store  
+This Invoke policy will be calling the Azure AD key store endpoint, which may be found in the Azure Endpoints section of the registered app (Azure Active Directory > App registrations > testApp > Overview > endpoints > OpenID Connect metadata document > jwks_uri).  
+NOTE: There is a common endpoint to retrieve the list of jwks and you may not have to go to your Azure portal: https://login.microsoftonline.com/common/discovery/v2.0/keys  
+![image](https://user-images.githubusercontent.com/66093865/209466664-595f2d90-b05c-4993-921e-794b0749ba0f.png)  
+
+After the call is completed, the response from the jwks will be stored and set to the variable `ms-keyids`.  
+NOTE: The URL is set to the property `$(ms-key-store-url)`, which is mapped to `https://login.microsoftonline.com/common/discovery/v2.0/keys` in the properties.  
+![image](https://user-images.githubusercontent.com/66093865/209466934-d8a66753-876a-4134-aa2f-773dbc114492.png)  
+
+### 3. GatewayScript Policy: Introspect MS-Key-Store  
+The GatewayScript: Introspect MS-Key-Store will iterate through all the Azure keys from the `https://login.microsoftonline.com/common/discovery/v2.0/keys` response with the matching 'kid' value, which, when matched, will be the public jwk to verify the JWT signature in the jwt-validation policy downstream. Thus, the correct jwk will be set to `vJWK` variable, as shown in the code below, for the jwt-validate policy to use.  
+
+```  
+console.log('**** Running Introspect-MS-Key-Store ****')
+
+// Get the KID from the token.
+var vDecodedJWT = context.get('decodedjwt');
+var vKIDinToken = vDecodedJWT.Header[0].kid;
+console.log('****vKIDinToken: ' + vKIDinToken);
+
+// Get the MS Azure key list from the previous invoke policy.
+var vMSKeyIDs = JSON.parse(context.get('ms-keyids.body'));
+console.log('****vMSKeyIDs: ' + JSON.stringify(vMSKeyIDs));
+
+// Iterate through all the keys to find matching kid.
+var vJWK;
+for (var i=0; i < vMSKeyIDs.keys.length; i++){
+    if(vKIDinToken == vMSKeyIDs.keys[i].kid){
+        vJWK = vMSKeyIDs.keys[i];
+        break;
+    }
+}
+console.log('****vJWK: ' + JSON.stringify(vJWK))
+
+// Set the public jwk which list of keys matched the kid, to be used to validate the JWT in the jwt-validate policy downstream.
+context.set('vJWK', JSON.stringify(vJWK));
+
+```  
+### 4. jwt-validate Policy  
+The jwt-validate policy will use the public jwk retrieved from the Introspect MS-Key-Store policy to validate the JWT signature.  
+The `vJWK` is the variable used in the policy as shown in the diagram below.  
+![image](https://user-images.githubusercontent.com/66093865/209467336-a8a71340-3956-4537-bc46-e7bb54ad3ffa.png)  
+
+
 
 
 
