@@ -1,7 +1,7 @@
 # Overview
 
 This article will showcase:  
-1.	[Setting up a test app on Azure and getting an Azure AD JWT](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Register-an-App-on-Azure-AD-and-getting-an-Access-Token)  
+1.	[Registering an app on Azure and getting an Azure AD JWT](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#register-an-app-on-azure-ad-and-getting-an-access-token)  
 2.	Developing the introspection api:  
 a.	retrieve the JWT and decode it,  
 b.	invoke the MS Azure key store to obtain the list of keys to get the public jwk to verify the JWT signature, and  
