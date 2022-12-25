@@ -1,5 +1,5 @@
 
-Azure AD OAuth/OIDC uses JWT and not opaque tokens, therefore it is self-contained, which signature is validated on the APIC end (or any resource server) to verify that the data received from the consumer.  
+Azure AD OAuth/OIDC uses JWT and not opaque tokens, therefore it is self-contained, which signature is validated on the APIC end (or any resource server) to verify that the data received from the consumer is valid.  
 Since Azure AD OAuth does not provide an introspection URL, the “introspection” validation will be taking place on APIC, with a process from calling the Azure key store to validate matching RSA keys to validate the consumers JWT signature.  
 
 This article will showcase:  
