@@ -5,7 +5,7 @@ This section will walk through setting up an Application on Azure and configure 
 * Access to [Microsoft Azure](https://azure.microsoft.com/en-us/). If you do not have access to Azure, you can [sign up for a trial account](https://portal.azure.com/#blade/Microsoft_Azure_Billing/FreeServicesBlade).  
 * Postman.
 
-#### Set up an App on Azure  
+### Set up an App on Azure  
 
 1. Once signed up, and logged onto the home screen, navigate to the **Azure Active Directory** service.  
 ![image](https://user-images.githubusercontent.com/66093865/209461137-32fd2942-3b37-4b41-a6c1-bc1a59c6d0c4.png)  
@@ -36,7 +36,7 @@ c. and clicking on the **Add a client application** to paste it into the **Clien
 
 
 
-#### Get a token
+### Get a token
 9. Open Postman and create a new request. 
 In the **Authorization** tab, drop down the type as **OAuth 2.0**, then in the main screen, scroll down until you see the Configure New Token section as shown in the diagram.  
 ![image](https://user-images.githubusercontent.com/66093865/209461718-77bbeba6-9ad6-47ae-a647-75e03f4cc42e.png)  
