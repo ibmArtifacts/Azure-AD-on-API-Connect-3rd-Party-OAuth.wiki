@@ -7,9 +7,10 @@
 This article will showcase:  
 1.	[Registering an app on Azure and getting an Azure AD JWT](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#register-an-app-on-azure-ad-and-getting-an-access-token)  
 2.	[Developing the introspection api](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-%28APIC%29-APIs/_edit#developing-the-introspection-api-on-apic):  
-a.	retrieve the JWT and decode it,  
-b.	invoke the MS Azure key store to obtain the list of keys to get the public jwk to verify the JWT signature, and  
-c.	set the introspection response for the APIC 3rd Party OAuth provider to validate the token and scopes.  
+a.	[retrieve the JWT and decode it](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#1-gatewayscript-policy-jwt-retrieve-and-decode),  
+b.	[invoke the MS Azure key store to obtain the list of keys](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#2-invoke-policy-invoke-azure-key-store) to [get the public jwk to verify the JWT signature](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#3-gatewayscript-policy-introspect-ms-key-store),  
+c. [validate to jwt signature with the public jwk](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#4-jwt-validate-policy), and  
+d.	[set the introspection response for the APIC 3rd Party OAuth provider to validate the token and scopes](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#5-gatewayscript-policy-introspection-response).  
 3.	Create the APIC 3rd Party OAuth Provider.  
 4.	Use the APIC 3rd Party OAuth Provider on an APIC business API to protect the API.  
 
