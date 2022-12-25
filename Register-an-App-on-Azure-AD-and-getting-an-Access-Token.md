@@ -1,4 +1,4 @@
-## Overview
+### Overview
 This section will walk through setting up an Application on Azure and configure the scope for a sample API that will be used later on APIC.  
 
 ### Prerequisite  
