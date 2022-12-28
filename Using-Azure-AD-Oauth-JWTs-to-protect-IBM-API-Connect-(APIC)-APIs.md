@@ -313,22 +313,36 @@ b. When the _Add object_ pops up, enter the as shown in the diagram and click **
 4. In the _Add object_ section select the **Azure AD OAuth**, and select both the read and write scopes as shown in the diagram and click **Create**.  
 ![image](https://user-images.githubusercontent.com/66093865/209748505-c5f351b7-a77f-496a-a177-dd5c8914f2ef.png)  
 
-5. 
+5. Set the OAuth to be used for the POST operation with the scope **resource-write**.  
+a. Navigate to the **Paths > Operations > POST > Responses > Security > Create a Security Requirement**.  
+![image](https://user-images.githubusercontent.com/66093865/209752653-a961674b-5507-4eb5-aeb3-68de094782fd.png)  
+b. Choose the **Azure AD OAuth**, choose **resource-write** for the scopes drop-down, and click **Create**.  
+![image](https://user-images.githubusercontent.com/66093865/209752757-f7ca1f18-6401-427f-ac50-797992aab0cd.png)  
+
+6. Click **Save** and set the api **online**.  
+![image](https://user-images.githubusercontent.com/66093865/209753748-05d70219-b0ab-4063-a668-65de4fb191f1.png)  
 
 
-
+Now, the POST operation is protected with the Azure AD 3rd Party OAuth Provider with the scope resource-write.  
 
 ## Testing the Azure OAuth JWT on a protected API
+### Test 401 Error  
+7. Go to the Test tab of the API, select the POST operation, and click Send.  
+![image](https://user-images.githubusercontent.com/66093865/209755404-b9bd41e6-b13c-4c67-86bb-6cb02de17db3.png)  
+![image](https://user-images.githubusercontent.com/66093865/209755504-e5d10b0a-b847-4301-8d3e-9a4cecb714a1.png)  
 
-go to the Test tab of the API
-![image](https://user-images.githubusercontent.com/66093865/209531871-1a4d5edf-069e-44cd-9231-4fde0f22988d.png)  
+Now, there will be a 401 error because no token was used to call the API.  
 
-3. [Generate a token](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#get-a-token) to input into the **Authorization header**, drop-down and select the **POST** operation, and click **Send** to test the API. You should notice a successful call.  
-![image](https://user-images.githubusercontent.com/66093865/209532030-4e623903-fc24-41e9-b8fa-f623a5d5afdd.png)  
+### Test 200 Success  
+8. [Generate a token](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#get-a-token) to input into the **Authorization header**, ensure the **POST** operation is still selected, and click **Send** to test the API. You should notice a successful call.  
+![image](https://user-images.githubusercontent.com/66093865/209756107-98b37602-2af1-4f06-8c85-d3701198fe33.png)  
+
 
 The call is successful because the **resource-read** and **resource-write** scopes were set to the Azure AD JWT.  
 
-We will remove the resource-write scope next, and 
+We will remove the resource-write scope from the JWT, to test the POST call again to expect a 401 error.  
+
+
 
 
 
