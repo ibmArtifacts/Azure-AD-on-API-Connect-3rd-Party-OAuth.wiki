@@ -291,10 +291,36 @@ Now, the Azure AD OAuth Provider can be used to secure APIC APIs.
 
 # Use the APIC 3rd Party OAuth Provider on an APIC business API to protect it  
 This section will use the APIC 3rd Party OAuth Provider on a sample API so the API is protected.  
-1. Download the [azure-protect-api.yaml](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-protected-api.yaml). This will be used as the business API which a consumer application will be calling with the Azure OAuth JWT.  
-* This API is set with the 3rd party 
 
-2. Once imported, set the API online, and go to the Test tab of the API.  
+You may follow along setting up the 3rd Party OAuth scheme and configurations on the API, or download the [azure-protect-api.yaml](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-protected-api.yaml). This will be used as the business API which a consumer application will be calling with the Azure OAuth JWT. To jump to the testing section, go to Testing the Azure OAuth JWT on a protected API.  
+
+## Set the AzureAD 3rd Party OAuth Provider scheme and configurations on a business API  
+Prerequisite:
+* [Developing the Introspection API on APIC](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#developing-the-introspection-api-on-apic) completed and set to **online**.  
+
+
+1. Create a new API without the Client ID set titled something like "azure-protected-api".  
+![image](https://user-images.githubusercontent.com/66093865/209748042-774f42f4-2821-495f-8d27-044398832cc8.png)  
+
+2. Once in the new azure-protected-api API, navigate to the **Security Schemas** section under the **Design** tab. This sets up the schema of the Azure 3rd Party OAuth Provider, which describes the authorization and token urls a consumer need to use to get a token.  
+a. In the _Security Schemes_ screen, click **Add**.  
+b. When the _Add object_ pops up, enter the as shown in the diagram and click **Create** afterwards:  
+![image](https://user-images.githubusercontent.com/66093865/209748142-248680b9-f485-4251-a037-7c55736fdaee.png)  
+
+3. Then navigate to the **Schemes List > Security** section and **Create a Security Requirement**. This will set up the api to use the Azure OAuth Provider.  
+![image](https://user-images.githubusercontent.com/66093865/209748350-2a3b4a6d-e4e5-4770-ac1a-d04f7f26d088.png)  
+
+4. In the _Add object_ section select the **Azure AD OAuth**, and select both the read and write scopes as shown in the diagram and click **Create**.  
+![image](https://user-images.githubusercontent.com/66093865/209748505-c5f351b7-a77f-496a-a177-dd5c8914f2ef.png)  
+
+5. 
+
+
+
+
+## Testing the Azure OAuth JWT on a protected API
+
+go to the Test tab of the API
 ![image](https://user-images.githubusercontent.com/66093865/209531871-1a4d5edf-069e-44cd-9231-4fde0f22988d.png)  
 
 3. [Generate a token](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#get-a-token) to input into the **Authorization header**, drop-down and select the **POST** operation, and click **Send** to test the API. You should notice a successful call.  
@@ -303,12 +329,6 @@ This section will use the APIC 3rd Party OAuth Provider on a sample API so the A
 The call is successful because the **resource-read** and **resource-write** scopes were set to the Azure AD JWT.  
 
 We will remove the resource-write scope next, and 
-
-4. 
-
-
-
-
 
 
 
