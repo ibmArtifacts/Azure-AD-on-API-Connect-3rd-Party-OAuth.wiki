@@ -104,8 +104,10 @@ You may download the azure-jwt-introspection API from [here](https://github.com/
 ### 1. GatewayScript Policy: jwt-retrieve-and-decode  
 The GatewayScript: jwt-retrieve-and-decode  
 1. retrieves the JWT (aka bearer token, or access_token) either from the Authorization header or the query parameter "token",  
-2. base64 decodes the Header and Payload sections of the JWT. and  
-3. sets the decoded values to the 'decodedjwt' variable to be used in the "Introspect MS-Key-Store" policy downstream.  
+2. base64 decodes the Header and Payload sections of the JWT,  
+3. sets the decoded JWT values to the 'decodedjwt' variable to be used in the "Introspect MS-Key-Store" policy downstream,  
+4. sets the Authorization Header to a context variable to be used in the jwt-validate policy downstream, and  
+5. removes the Authorization Header itself so caching will work on the Invoke policy: DataPower doesn't cache responses when it sees an authorization header.  
 
 ```  
 console.log('**** Running jwt-retrieve-and-decode ****');
@@ -122,9 +124,6 @@ if (vTokenParameter != null){
 
 // Get the Authorizaation header.
 var vAuthHeader = context.get('message.headers.authorization');
-
-// Set the Authorization header to the context varaible vAuthHeader to be used later in the jwt-validate policy.
-context.set('vAuthHeader', vAuthHeader);
 
 // If Authorization header is not there, throw error.
 if (vAuthHeader == null) {
@@ -158,10 +157,13 @@ function decodeJwt(token) {
 var vDecodedJWT = decodeJwt(vBase64TokenWithoutBearer);
 context.set('decodedjwt', vDecodedJWT);
 
-// Remove authorization header before calling key store for caching to work: DataPower doesn't cache responses when it sees an authorization header.
+// Set the Authorization header to the context varaible vAuthHeader to be used later in the jwt-validate policy.
+context.set('vAuthHeader', vAuthHeader);
+
+// Remove authorization header before the Invoke Policy for caching to work: DataPower doesn't cache responses when it sees an authorization header.
 context.clear('message.headers.authorization');
 
-console.log('****Completed jwt-retrieve-and-decode. Next invoking MS Key Store: ' + context.get('api.properties.ms-key-store-url') + ' ****');
+console.log('****Completed jwt-retrieve-and-decode. Next invoking MS Key Store: ' + context.get('api.properties.ms-key-store-url') + ' ****');  
 ```  
 
 ### 2. Invoke Policy: invoke-azure-key-store  
