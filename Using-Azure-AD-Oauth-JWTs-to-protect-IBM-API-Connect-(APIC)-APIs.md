@@ -309,7 +309,9 @@ This section will use the APIC 3rd Party OAuth Provider on a sample API so the A
 You may follow along setting up the 3rd Party OAuth scheme and configurations on the API, or download the [azure-protect-api.yaml](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-protected-api.yaml). This will be used as the business API which a consumer application will be calling with the Azure OAuth JWT. To jump to the testing section, go to Testing the Azure OAuth JWT on a protected API.  
 
 ## Set the AzureAD 3rd Party OAuth Provider scheme and configurations on a business API  
-Prerequisite:
+
+### Prerequisite  
+
 * [Developing the Introspection API on APIC](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#developing-the-introspection-api-on-apic) completed and set to **online**.  
 
 
