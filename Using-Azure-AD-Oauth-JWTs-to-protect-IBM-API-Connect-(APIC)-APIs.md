@@ -285,6 +285,7 @@ NOTE: The Auth URL and Token URL are not functional therefore does not have to b
 4. In the scopes section, **add** the follow two scopes, and then click **Next**:  
 * **resource-read**  
 * **resource-write**  
+
 ![image](https://user-images.githubusercontent.com/66093865/209528425-f0a6a164-c308-45ec-898f-e8ce52e32c8f.png)  
 
 Now, the Azure AD OAuth Provider can be used to secure APIC APIs.  
@@ -340,7 +341,22 @@ Now, there will be a 401 error because no token was used to call the API.
 
 The call is successful because the **resource-read** and **resource-write** scopes were set to the Azure AD JWT.  
 
-We will remove the resource-write scope from the JWT, to test the POST call again to expect a 401 error.  
+### Test Scope Error  
+To test out a scope error, we will remove the resource-write scope from the JWT, to test the POST call again to expect a 401 error.  
+As a remind, this API is set with the resource-write scope for the POST operation.  
+![image](https://user-images.githubusercontent.com/66093865/209758184-45e653b0-f337-40e9-aada-0f52615c36b3.png)  
+  
+1. To update the scope permissions of the App, go back to the [Azure portal](https://portal.azure.com/) where the scopes were added to the API (**Azure Active Directory > App registrations > testApp > Expose an API > Choose the client ID** with the scopes). Then unselect the **api://consumer1/resource-write**, and click **Save**.  
+![image](https://user-images.githubusercontent.com/66093865/209758770-e8a59883-9fe4-4d0b-a5b6-2a17fc809775.png)  
+
+2. After [generating a new token](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#get-a-token) you will notice that there will only be one scope as shown in the diagram, whereas previously was _api://consumer1/resource-read api://consumer1/resource-write_.  
+![image](https://user-images.githubusercontent.com/66093865/209759431-5a5ac50e-af5a-44b9-b892-b8611b3ecbf6.png)  
+
+3. Use the new token and you will get a 401 error. Check the trace debug logs and you will see the "Failed to match the scope" message.  
+![image](https://user-images.githubusercontent.com/66093865/209760509-ee15c2b3-85c1-407a-9595-033bbc5b2e64.png)  
+
+
+
 
 
 
