@@ -121,7 +121,10 @@ if (vTokenParameter != null){
 }
 
 // Get the Authorizaation header.
-var vAuthHeader = JSON.stringify(context.get('message.headers.authorization'));
+var vAuthHeader = context.get('message.headers.authorization');
+
+// Set the Authorization header to the context varaible vAuthHeader to be used later in the jwt-validate policy.
+context.set('vAuthHeader', vAuthHeader);
 
 // If Authorization header is not there, throw error.
 if (vAuthHeader == null) {
@@ -154,6 +157,9 @@ function decodeJwt(token) {
 // Set the decoded JWT from the function output to APIC context var to be used downstream.
 var vDecodedJWT = decodeJwt(vBase64TokenWithoutBearer);
 context.set('decodedjwt', vDecodedJWT);
+
+// Remove authorization header before calling key store for caching to work: DataPower doesn't cache responses when it sees an authorization header.
+context.clear('message.headers.authorization');
 
 console.log('****Completed jwt-retrieve-and-decode. Next invoking MS Key Store: ' + context.get('api.properties.ms-key-store-url') + ' ****');
 ```  
