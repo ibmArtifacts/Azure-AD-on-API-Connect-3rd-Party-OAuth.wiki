@@ -172,8 +172,15 @@ NOTE: There is a common endpoint to retrieve the list of jwks and you may not ha
 ![image](https://user-images.githubusercontent.com/66093865/209466664-595f2d90-b05c-4993-921e-794b0749ba0f.png)  
 
 After the call is completed, the response from the jwks will be stored and set to the variable `ms-keyids`.  
-NOTE: The URL is set to the property `$(ms-key-store-url)`, which is mapped to `https://login.microsoftonline.com/common/discovery/v2.0/keys` in the properties.  
-![image](https://user-images.githubusercontent.com/66093865/209466934-d8a66753-876a-4134-aa2f-773dbc114492.png)  
+NOTICE: 
+* The URL is set to the property `$(ms-key-store-url)`, which is mapped to `https://login.microsoftonline.com/common/discovery/v2.0/keys` in the properties.  
+* The HTTP Method: GET  
+* Cache Type: Time to Live  
+* Time to Live: 43200  --> Setting the cache type to time-to-live for 12 hours since the MS Key Store cache-control is set at 24 hours.  
+* Stop on error: {select all errors}  
+* Response object variable: ms-keyids  
+
+![image](https://user-images.githubusercontent.com/66093865/209742609-7eab5981-ba8e-40d8-b6bb-ea04a5fede9f.png)  
 
 ### 3. GatewayScript Policy: Introspect MS-Key-Store  
 The GatewayScript: Introspect MS-Key-Store will iterate through all the Azure keys from the `https://login.microsoftonline.com/common/discovery/v2.0/keys` response with the matching 'kid' value, which, when matched, will be the public jwk to verify the JWT signature in the jwt-validation policy downstream. Thus, this gatewayscript will take the matched jwk and set it to the variable `vJWK`, as shown in the code below, for the jwt-validate policy to use.  
@@ -205,10 +212,9 @@ context.set('vJWK', JSON.stringify(vJWK));
 
 ```  
 ### 4. jwt-validate Policy  
-The jwt-validate policy will use the public jwk retrieved from the Introspect MS-Key-Store policy to validate the JWT signature.  
-The `vJWK` is the variable used in the policy as shown in the diagram below.  
+The jwt-validate policy will use the `vAuthHeader` context variable set from GatewayScript: _jwt-retrieve-and-decode_ policy to retrieve the JWT, and will use the `vJWK` context variable set from the the GatewayScript: _Introspect MS-Key-Store_ policy, which contains the public jwk to validate the JWT signature.   
 If the signature is validated, then the next policy Introspection-Response will be processed, otherwise a 401 error will occur.
-![image](https://user-images.githubusercontent.com/66093865/209467336-a8a71340-3956-4537-bc46-e7bb54ad3ffa.png)  
+![image](https://user-images.githubusercontent.com/66093865/209743838-cb8907e7-b5f2-4435-a493-aa688ff68dda.png)  
 
 ### 5. GatewayScript Policy: Introspection-Response  
 The GatewayScript: Introspection-Response builds the response payload that the APIC 3rd Party OAuth Provider would require to accept the JWT and validate the scopes used to call the APIC business API. This gatewayscript will
