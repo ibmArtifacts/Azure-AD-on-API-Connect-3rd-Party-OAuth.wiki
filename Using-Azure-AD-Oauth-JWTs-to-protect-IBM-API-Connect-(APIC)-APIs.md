@@ -7,10 +7,10 @@ This article walks through building out a demo of the API Connect 3rd Party OAut
   
 
 You may skip all the build out instructions to go directly to the artifacts to build out the demo and read through the code, which you will need the following setup:  
-* Register a test app on Azure AD.  
+* Register a test app on [Azure AD](https://portal.azure.com/).  
 * [Create the 3rd Party OAuth Provider on APIC](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#create-the-apic-3rd-party-oauth-provider). 
 * Import the [azure-jwt-introspection_1.0.0.yaml](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-jwt-introspection_1.0.0.yaml) API.  
-* Import the azure-protected-api.yaml[](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-protected-api.yaml).  
+* Import the [azure-protected-api.yaml](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-protected-api.yaml).  
 
 This article will showcase:  
 1.	[Register an app on Azure and getting an Azure AD JWT](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#register-an-app-on-azure-ad-and-getting-an-access-token)  
