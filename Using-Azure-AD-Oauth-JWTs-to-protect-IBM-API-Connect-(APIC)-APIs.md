@@ -272,7 +272,7 @@ context.message.header.set('content-type', 'application/json');
 ![image](https://user-images.githubusercontent.com/66093865/209530206-692b2b2f-6f8c-4fa0-8fb5-9958a0c5007a.png)  
   
   
-### 7. Test the azure-jwt-introspection api  
+### Test the azure-jwt-introspection api  
 * Use the [generate a token](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#get-a-token) section to get a token and navigate to the azure-jwt-introspection api test section to test it.  
 ![image](https://user-images.githubusercontent.com/66093865/209861318-674fae71-409a-4def-b0f4-2919fdb859ea.png)  
 
