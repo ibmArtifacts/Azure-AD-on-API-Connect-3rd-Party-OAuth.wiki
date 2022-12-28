@@ -2,7 +2,15 @@
 - **THIS ARTICLE IS STILL UNDER DEVELOPMENT. PLEASE CHECK BACK LATER.** 
 ```
 
-# Overview
+# Overview  
+This article walks through building out a demo of the API Connect 3rd Party OAuth Provider using Azure AD.  
+  
+
+You may skip all the build out instructions to go directly to the artifacts to build out the demo and read through the code, which you will need the following setup:  
+* Register a test app on Azure AD.  
+* [Create the 3rd Party OAuth Provider on APIC](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#create-the-apic-3rd-party-oauth-provider). 
+* Import the [azure-jwt-introspection_1.0.0.yaml](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-jwt-introspection_1.0.0.yaml) API.  
+* Import the azure-protected-api.yaml[](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/blob/main/azure-protected-api.yaml).  
 
 This article will showcase:  
 1.	[Register an app on Azure and getting an Azure AD JWT](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#register-an-app-on-azure-ad-and-getting-an-access-token)  
@@ -11,8 +19,8 @@ a.	[retrieve the JWT and decode it](https://github.com/ibmArtifacts/Azure-AD-on-
 b.	[invoke the MS Azure key store to obtain the list of keys](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#2-invoke-policy-invoke-azure-key-store) to [get the public jwk to verify the JWT signature](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#3-gatewayscript-policy-introspect-ms-key-store),  
 c. [validate to jwt signature with the public jwk](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#4-jwt-validate-policy), and  
 d.	[set the introspection response for the APIC 3rd Party OAuth provider to validate the scopes](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#5-gatewayscript-policy-introspection-response).  
-3.	[Create the APIC 3rd Party OAuth Provider.]()  
-4.	[Use the APIC 3rd Party OAuth Provider on an APIC business API to protect it.]()  
+3.	[Create the APIC 3rd Party OAuth Provider.](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#create-the-apic-3rd-party-oauth-provider)  
+4.	[Use the APIC 3rd Party OAuth Provider on an APIC business API to protect it.](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#use-the-apic-3rd-party-oauth-provider-on-an-apic-business-api-to-protect-it)  
 
 The complete flow is as follows:  
 ![AzureAD-OAuth-JWT-on-APIC](https://user-images.githubusercontent.com/66093865/209460305-dc7bf85b-6564-49da-901a-cff6e2d112f2.jpg)  
@@ -258,12 +266,17 @@ if (vJwtError.includes('JWT validation failed'))
 }
 context.message.header.set('content-type', 'application/json');
 ```  
-.      
-.  
+  
+   
 **REMEMBER**: **Set the API online so you can test it in the sandbox catalog**.  
 ![image](https://user-images.githubusercontent.com/66093865/209530206-692b2b2f-6f8c-4fa0-8fb5-9958a0c5007a.png)  
-.  
-.  
+  
+  
+### 7. Test the azure-jwt-introspection api  
+* Use the [generate a token](https://github.com/ibmArtifacts/Azure-AD-on-API-Connect-3rd-Party-OAuth/wiki/Using-Azure-AD-Oauth-JWTs-to-protect-IBM-API-Connect-(APIC)-APIs#get-a-token) section to get a token and navigate to the azure-jwt-introspection api test section to test it.  
+![image](https://user-images.githubusercontent.com/66093865/209861318-674fae71-409a-4def-b0f4-2919fdb859ea.png)  
+
+
 
 # Create the APIC 3rd Party OAuth Provider  
 This section will go over creating the APIC 3rd Party OAuth Provider for APIs to use to protect APIC business APIs with the Azure AD OAuth Provider.  
