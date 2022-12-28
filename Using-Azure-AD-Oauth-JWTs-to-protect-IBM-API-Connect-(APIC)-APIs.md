@@ -301,7 +301,12 @@ NOTE: The Auth URL and Token URL are not functional therefore does not have to b
 
 ![image](https://user-images.githubusercontent.com/66093865/209528425-f0a6a164-c308-45ec-898f-e8ce52e32c8f.png)  
 
-Now, the Azure AD OAuth Provider can be used to secure APIC APIs.  
+5. After the Azure AD 3rd Party OAuth Provider is created, navigate to the **Manage catalogs > Sandbox** catalog and add it to the **OAuth providers** list under the **Catalog settings**.  
+![image](https://user-images.githubusercontent.com/66093865/209873281-91451aad-0706-411b-a861-b2efd4618feb.png)  
+
+
+
+Now, the Azure AD OAuth Provider can be used to secure APIC APIs in the Sandbox catalog.  
 
 # Use the APIC 3rd Party OAuth Provider on an APIC business API to protect it  
 This section will use the APIC 3rd Party OAuth Provider on a sample API so the API is protected.  
