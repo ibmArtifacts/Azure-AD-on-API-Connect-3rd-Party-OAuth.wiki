@@ -291,7 +291,7 @@ This section will go over creating the APIC 3rd Party OAuth Provider for APIs to
 2. In the _Create third party OAuth provider_ window, enter the title **Azure AD**, select **Access code** for the grant type, and select the **DataPower API Gateway** as the Gateway type. Click **Next**.   
 ![image](https://user-images.githubusercontent.com/66093865/209505411-fd5ef528-42bf-4215-8d45-47154c3435f1.png)  
 
-3. In the **Endpoints** section, input the **Azure AD Authorization URL**, **Token URL**, and the **Introspection URL**. The Introspection URL is the azure-jwt-introspection API url (`https://GATEWAY_URL/PROVIDER_ORG/sandbox/azure-jwt-introspection`). Also set the Security drop-down to **None**. Click **Next**.  
+3. In the **Endpoints** section, input the **Azure AD Authorization URL**, **Token URL**, and the **Introspection URL**. The Introspection URL is the azure-jwt-introspection API url, which can be set with variables (e.g. for api-native-gateway: `https://127.0.0.1/$(api.org.name)/$(api.catalog.name)/azure-jwt-introspection)`. Also set the Security drop-down to **None**. Click **Next**.  
 NOTE: The Auth URL and Token URL are not functional therefore does not have to be exact, but will appear in the APIC developer portal displaying the endpoints for your consumers to use. Although, the Introspect URL is important.  
 ![image](https://user-images.githubusercontent.com/66093865/209528149-0640ccbc-1e43-4dff-81ab-03172064d254.png)  
 
