@@ -1,6 +1,3 @@
-```diff 
-- THIS ARTICLE IS STILL UNDER DEVELOPMENT. PLEASE CHECK BACK LATER.  
-```
 
 # Overview  
 This article walks through building out a demo of the API Connect 3rd Party OAuth Provider using Azure AD.  
