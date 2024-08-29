@@ -117,15 +117,16 @@ The GatewayScript: jwt-retrieve-and-decode
 ```  
 console.log('**** Running jwt-retrieve-and-decode ****');
 
-/* For APIC 3rd party OAuth, the token is sent to this introspection api via a query parameter named token, 
-therefore we retrieve the token from the query param, and set it as the authorization header.
-Although, if the authorization header contains the token without it being in the query param, it would still work.*/
+/* 
+Per oauth 2.0 introspection spec: 
+The protected resource calls the introspection endpoint using an HTTP POST [RFC7231] request with parameters sent as "application/x-www-form-urlencoded" as defined in [W3C.REC-html5-20141028].
+Therefore, we get the token using the apic context var request.parameters.token.value to get the form urlencoded value, which appears in the body.
+*/
 var vTokenParameter = JSON.stringify(context.get('request.parameters.token.values[0]'));
-if (vTokenParameter != null){
-    var vToken = 'Bearer ' + JSON.stringify(context.get('request.parameters.token.values[0]')).replace (/"/g,'');
-    console.log('****request.parameters.token: ' + vToken);
-    context.set('message.headers.authorization', vToken);
-}
+
+var vToken = 'Bearer ' + JSON.stringify(context.get('request.parameters.token.values[0]')).replace (/"/g,'');
+console.log('****request.parameters.token: ' + vToken);
+context.set('message.headers.authorization', vToken);
 
 // Get the Authorizaation header.
 var vAuthHeader = context.get('message.headers.authorization');
